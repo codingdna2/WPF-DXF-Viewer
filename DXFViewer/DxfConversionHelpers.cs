@@ -93,6 +93,8 @@ namespace DXFViewer
 
                             // Create a TransformGroup to contain the transforms 
                             TransformGroup transformGroup = new TransformGroup();
+                            if (geometry.Transform is Transform childTransform && !childTransform.Value.IsIdentity)
+                                transformGroup.Children.Add(childTransform);
                             transformGroup.Children.Add(translateTransform);
                             if (rotateTransform != null)
                                 transformGroup.Children.Add(rotateTransform);
@@ -350,11 +352,7 @@ namespace DXFViewer
             path.Stroke = stroke;
             path.IsHitTestVisible = false;
 
-            var angle = (180 / Math.PI) * Math.Atan2(-ellipse.MainAxis.Y.Value, ellipse.MainAxis.X.Value);
-            path.RenderTransform = new RotateTransform(angle, ellipse.Center.X.Value, -ellipse.Center.Y.Value);
-
-            Geometry geometry = CreateEllipseGeometry(ellipse);
-            path.Data = geometry;
+            path.Data = CreateEllipseGeometry(ellipse);
 
             return path;
         }
@@ -399,11 +397,13 @@ namespace DXFViewer
             {
                 EllipseGeometry ellipseGeometry = new EllipseGeometry();
                 ellipseGeometry.Center = new Point(ellipse.Center.X.Value, -ellipse.Center.Y.Value);
-                ellipseGeometry.RadiusX = Math.Sqrt(Math.Pow(ellipse.MainAxis.X.Value, 2) + Math.Pow(ellipse.MainAxis.Y.Value, 2));
-                ellipseGeometry.RadiusY = ellipseGeometry.RadiusX * ellipse.AxisRatio;
+                ellipseGeometry.RadiusX = radiusX;
+                ellipseGeometry.RadiusY = radiusY;
                 geometry = ellipseGeometry;
             }
 
+            var angle = (180 / Math.PI) * Math.Atan2(-ellipse.MainAxis.Y.Value, ellipse.MainAxis.X.Value);
+            geometry.Transform = new RotateTransform(angle, ellipse.Center.X.Value, -ellipse.Center.Y.Value);
             return geometry;
         }
 
